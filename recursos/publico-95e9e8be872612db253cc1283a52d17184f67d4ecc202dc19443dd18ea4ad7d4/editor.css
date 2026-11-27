@@ -1,0 +1,143 @@
+/* Modo edición del panel (Fase 9C), como el lienzo V4 «Registro con modo edición».
+   Sistema V4: superficies planas, cápsulas, coral para la acción principal; sin cristal ni degradados. */
+body[data-view="editar"] :is(.header, #noGameNotice) { display: none; }
+body[data-view="editar"] .app-shell { padding-bottom: calc(var(--edit-dock-height, 114px) + var(--dock-bottom) + 12px); }
+.editor-view { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 900px) and (min-height: 560px), (min-width: 700px) and (min-height: 900px) {
+  body[data-view="editar"] .app-shell { height: 100vh; height: 100dvh; }
+  body[data-view="editar"] main { flex: 1; min-height: 0; }
+  .editor-view { flex: 1; min-height: 0; }
+  .edit-panel { flex: 1; min-height: 0; }
+}
+
+/* Cabecera de edición: general, botón elegido o confirmación. */
+.edit-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 48px; flex: none; }
+.edit-bar .brand { margin-right: 0; }
+.edit-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.edit-title-main { font-family: var(--cond); font-size: 20px; font-weight: 700; letter-spacing: .05em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.edit-game { display: inline-flex; flex-direction: column; justify-content: center; min-width: 0; max-width: 320px; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--white); box-shadow: var(--lift); }
+.edit-game-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; color: var(--muted); text-transform: uppercase; }
+.edit-game strong { font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+.edit-field { position: relative; flex: 1 1 220px; min-width: 180px; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--white); display: flex; flex-direction: column; justify-content: center; box-shadow: inset 0 0 0 2px var(--coral); }
+.edit-field > span { font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-field input { width: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; font-family: var(--cond); font-size: 19px; font-weight: 700; letter-spacing: .03em; line-height: 1.1; color: var(--ink); text-transform: uppercase; }
+.edit-field:focus-within { box-shadow: inset 0 0 0 3px var(--coral); }
+.edit-shots-group { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: 999px; background: var(--white); box-shadow: var(--lift); }
+.edit-shots-label { margin-right: 2px; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.edit-shots-group button { position: relative; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--tile); display: inline-flex; align-items: center; justify-content: center; font-family: var(--cond); font-size: 20px; font-weight: 700; color: var(--empty); }
+/* Área táctil de 44 px alrededor del círculo de 36 px. */
+.edit-shots-group button::before { content: ""; position: absolute; inset: -4px; }
+.edit-shots-group button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.edit-order button { background: var(--ground); color: var(--ink); }
+.edit-order button:disabled { opacity: .35; }
+.edit-order .ui-icon { width: 18px; height: 18px; }
+.edit-remove { color: var(--coral-text); }
+.edit-confirm-remove { background: var(--worst-text); color: var(--white); }
+.edit-bar-confirm { padding: 8px 10px 8px 20px; border-radius: 26px; background: var(--worst-bg); }
+.edit-warn { flex: 1 1 240px; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: #3A3A36; }
+.edit-warn b { color: var(--worst-text); overflow-wrap: anywhere; }
+/* Sección todavía sin botones. */
+.edit-empty { margin: 0; padding: 14px 16px; border: 2px dashed var(--edge); border-radius: var(--r-tile); font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--label); }
+.edit-panel .stat-panel:has(> .edit-empty) > .action-list { flex: none; }
+.edit-panel.record-view:not(.is-narrow):not(.is-medium) .direct-panel.is-incomplete > .edit-empty { margin-top: calc(var(--matrix-head-h) + 4px); }
+
+/* Panel en modo edición: los botones muestran sus tiros; las celdas, atenuadas con sus datos. */
+.edit-panel { --matrix-head-h: 44px; }
+.edit-panel .edit-tile { background: var(--white); box-shadow: inset 0 0 0 2px var(--edge); }
+.edit-panel .edit-tile[aria-pressed="true"], .edit-panel .edit-row[aria-pressed="true"], .edit-panel .edit-col[aria-pressed="true"] { background: var(--coral); color: var(--white); box-shadow: 0 8px 20px rgba(218, 90, 53, .32); }
+.edit-panel .action-btn::after { display: none; }
+.edit-shots { display: inline-flex; gap: 4px; flex: none; }
+.edit-shots span { width: 22px; height: 22px; border-radius: 50%; background: #E2E2DD; color: #3A3A36; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+[aria-pressed="true"] > .edit-shots span { background: rgba(255, 255, 255, .25); color: var(--white); }
+.edit-panel .edit-cell { opacity: .38; }
+.edit-panel .edit-col { height: auto; min-height: 44px; border: 0; padding: 0 14px; background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 2px var(--edge); cursor: pointer; }
+.edit-panel .edit-row { align-self: stretch; justify-content: center; gap: 4px; min-height: var(--cell-h); padding: 0 14px; border: 0; border-radius: 20px; background: var(--white); color: inherit; text-align: left; box-shadow: inset 0 0 0 2px var(--edge); cursor: pointer; }
+.edit-panel .edit-row .edit-shots span { width: 18px; height: 18px; font-size: 11px; }
+@media (hover: hover) {
+  .edit-panel :is(.edit-tile, .edit-row, .edit-col):hover:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--ink); }
+}
+
+/* Barra inferior de edición, con la misma forma que la de resultados. */
+.edit-dock { position: fixed; z-index: 20; left: max(calc(var(--pad-x) - 8px), env(safe-area-inset-left)); right: max(calc(var(--pad-x) - 8px), env(safe-area-inset-right)); bottom: var(--dock-bottom); border-radius: 34px; background: var(--white); box-shadow: 0 14px 34px rgba(0, 0, 0, .08); }
+.edit-side { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.edit-alert { font-size: 12px; font-weight: 800; color: var(--coral-text); }
+.edit-add-buttons .result-btn.edit-add { margin: 0; background: var(--tile); color: var(--ink); text-align: left; }
+@media (hover: hover) { .edit-add-buttons .result-btn.edit-add:hover:not(:disabled) { background: var(--ground); } }
+.edit-add .result-value { background: var(--coral-card); color: var(--white); }
+.edit-add .result-value .ui-icon { width: 22px; height: 22px; }
+.edit-add-label { display: flex; line-height: 1.25; flex-direction: column; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.edit-add-label small { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-add-buttons .result-btn.edit-add:disabled { color: var(--muted); }
+.edit-add:disabled .result-value { background: var(--empty); }
+
+/* Medición fuera de pantalla de la vista previa en iPad (no visible ni interactiva). */
+.preview-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+
+@media (max-width: 999px) {
+  .edit-add-label { letter-spacing: .06em; }
+}
+@media (max-width: 999px) {
+  /* Elemento elegido en tablet vertical: nombre a lo ancho y controles en una segunda fila. */
+  .edit-bar-item .edit-field { flex-basis: 100%; }
+  .edit-bar-item .edit-remove { margin-left: auto; }
+}
+@media (max-width: 699px) {
+  .edit-bar { gap: 8px; }
+  .edit-bar-main .edit-title { flex: 1; }
+  .edit-bar-main .edit-title-main { white-space: normal; }
+  .edit-actions { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .edit-bar-main:has(.edit-game) .brand { display: none; }
+  .edit-game { max-width: none; flex: 1 1 auto; }
+  .edit-bar-item { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  /* Los controles del elemento abierto acompañan al desplazamiento: antes quedaban fuera de la pantalla. */
+  .edit-bar:is(.edit-bar-item, .edit-bar-confirm) { --top: max(12px, env(safe-area-inset-top)); position: sticky; z-index: 5; top: calc(-1 * var(--top)); margin: calc(-1 * var(--top)) calc(-1 * var(--pad-x)) 0; padding: calc(var(--top) + 8px) var(--pad-x) 8px; }
+  .edit-bar-item { background: var(--ground); border-bottom: 1px solid var(--line); }
+  .edit-bar-confirm { border-radius: 0; }
+  .edit-bar-item > :is(.edit-field, .edit-undo-name) { grid-column: 1 / -1; }
+  .edit-bar-item > .edit-field { height: 50px; border-radius: 25px; }
+  .edit-bar-item .edit-shots-group { padding-left: 14px; gap: 7px; }
+  .edit-bar-item .edit-order { justify-content: space-between; }
+  .edit-bar-item .edit-order .edit-shots-label { margin-right: auto; }
+  .edit-bar-item .edit-remove { margin: 0; }
+  .edit-bar-confirm .edit-warn { flex-basis: 100%; }
+  .edit-bar-confirm .pill { flex: 1 1 auto; padding: 0 12px; }
+  .edit-dock .selection-line { flex-direction: column; align-items: flex-start; gap: 2px; padding: 2px 8px; }
+  .edit-side { margin-left: 0; white-space: normal; }
+  .edit-add-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edit-add-buttons .result-btn.edit-add { justify-content: flex-start; padding: 0 10px 0 6px; gap: 8px; height: 52px; }
+  .edit-add .result-value { width: 36px; height: 36px; }
+  .edit-add-label { font-size: 12px; letter-spacing: .03em; text-transform: none; }
+  .edit-add-label small { white-space: normal; line-height: 1.15; }
+  /* Con un elemento abierto (y el teclado en pantalla) la barra deja sitio al panel; vuelve al pulsar Listo. */
+  .edit-dock.is-editing .edit-add-buttons { display: none; }
+  .edit-panel.record-view .direct-matrix-inner { grid-template-rows: auto repeat(var(--rows, 3), minmax(56px, auto)); }
+  .edit-panel.record-view .direct-matrix { padding-top: 2px; }
+  .edit-panel.record-view.is-narrow { --tile-h: 64px; --r-gap: 8px; }
+  .edit-panel.record-view.is-narrow .direct-type strong { white-space: normal; }
+  .edit-panel.record-view.is-narrow .edit-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+  .edit-panel.record-view.is-narrow .edit-tile .action-name { flex: none; max-width: 100%; }
+  .edit-panel.record-view .edit-tile { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+  .edit-panel.record-view .edit-row { padding: 9px 8px 9px var(--pad-x); border-radius: 0 var(--r-tile) var(--r-tile) 0; background: var(--white); }
+}
+@media (max-width: 359px) {
+  .edit-bar-item .edit-shots-group { padding-left: 12px; gap: 6px; }
+  .edit-bar-item .edit-order .edit-shots-label { display: none; }
+  .edit-bar-item .edit-order { padding-left: 4px; justify-content: space-evenly; }
+  .edit-add-label small { display: none; }
+  .edit-add-buttons .result-btn.edit-add:disabled small { display: block; }
+}
+/* En edición los tiros y las cifras atenuadas se ven siempre, como en el lienzo (no son contadores del Registro). */
+.edit-panel.record-view .direct-type > .edit-shots { display: inline-flex; }
+.edit-panel.record-view .edit-cell .defense-score { display: inline; }
+/* En edición las cabeceras de columna son botones: al menos 44 px también en tablet vertical. */
+.edit-panel.record-view[data-fit] .defense-headings > .edit-col { min-width: 44px; min-height: 44px; padding-left: 10px; padding-right: 10px; }
+/* Columna elegida: la misma marca negra que el eje seleccionado en el Registro. */
+.edit-panel.record-view .edit-col[aria-pressed="true"] { background: var(--ink); box-shadow: none; }
+/* Variante compacta del lienzo: si no cabe en línea (paso 1 o más), los tiros van bajo el nombre. */
+.edit-panel.record-view:is([data-fit="1"], [data-fit="2"], [data-fit="3"]) .edit-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-left: 14px; padding-right: 14px; }
+.edit-panel.record-view:is([data-fit="1"], [data-fit="2"], [data-fit="3"]) .edit-tile .action-name { max-width: 100%; }
+.edit-panel.record-view:is([data-fit="1"], [data-fit="2"], [data-fit="3"]) .edit-tile .edit-shots span { width: 18px; height: 18px; font-size: 11px; }
+.edit-panel.record-view:is([data-fit="2"], [data-fit="3"]):not(.is-narrow) .edit-tile { gap: 1px; }
+.edit-panel.record-view:is([data-fit="2"], [data-fit="3"]):not(.is-narrow) .edit-tile .action-name { line-height: 1; }
+.edit-panel.record-view:is([data-fit="2"], [data-fit="3"]):not(.is-narrow) .edit-tile .edit-shots span { width: 16px; height: 16px; font-size: 10px; }
