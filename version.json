@@ -1,6 +1,6 @@
 {
-  "version": "24.0",
-  "build": "24.0-531f8db3bf77",
-  "baseSourceCommit": "bbbb06b3936860c75594696248f6a243f9864f25",
-  "reviewedSourceFingerprint": "531f8db3bf7730b6ff0ae658f8fd428e48a375fe5ee8c62ce243822179beffe3"
+  "version": "24.1",
+  "build": "24.1-5f011e38a7f7",
+  "baseSourceCommit": "fac628004025912a9cc8cf6569bb3160b2b75c7c",
+  "reviewedSourceFingerprint": "5f011e38a7f763caa5eadcceeda61cf05d2b17c8052e8fa497e28a92e1b1b84b"
 }
